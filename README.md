@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Platform-HarmonyOS%20NEXT-34D399?style=flat-square" alt="Platform">
   <img src="https://img.shields.io/badge/API-24%20%286.1.1%29-34D399?style=flat-square" alt="API">
   <img src="https://img.shields.io/badge/ABI-arm64--v8a-34D399?style=flat-square" alt="ABI">
-  <img src="https://img.shields.io/badge/Version-1.0.1-34D399?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/Version-1.0.2-34D399?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/Signature-Unsigned-f59e0b?style=flat-square" alt="Signature">
   <img src="https://img.shields.io/badge/Source-Closed-1f2937?style=flat-square" alt="Source">
 </p>
@@ -27,10 +27,13 @@
 
 | 版本 | 安装包 | 大小 | 签名状态 | 下载 |
 | :--- | :--- | :--- | :--- | :--- |
-| **v1.0.1** ⭐ 最新 | `blueberry-theater-1.0.1-unsigned.hap` | 38.1 MB | **未签名** | [前往 Releases 下载](https://github.com/docomola/blueberry-theater/releases/latest) |
+| **v1.0.2** ⭐ 最新 | `blueberry-theater-1.0.2-unsigned.hap` | 38.1 MB | **未签名** | [前往 Releases 下载](https://github.com/docomola/blueberry-theater/releases/latest) |
+| v1.0.1 | `blueberry-theater-1.0.1-unsigned.hap` | 38.1 MB | 未签名（历史） | [Releases](https://github.com/docomola/blueberry-theater/releases/tag/v1.0.1) |
 | v1.0.0 | — | — | 已下架 | 见下方说明 |
 
 > ℹ️ **v1.0.0 的签名安装包已下架**：它使用调试证书签署，只对作者本机调试设备有效，其他设备一律报 `9568289` / `9568320`。同时 v1.0.0 的鸿果源在 2026-11-20 后的服务端环境下大概率取不到播放地址，不建议再使用。
+>
+> ℹ️ **v1.0.1 已于 2026-12-08 失效**：鸿果服务端从 2026-12-02 起校验设备风险标记位，v1.0.1 会被判为风险设备，返回空正文 —— 所有剧集都无法播放。请升级到 v1.0.2。
 
 ---
 
@@ -68,12 +71,12 @@ java -jar hap-sign-tool.jar sign-app \
   -keystoreFile "default_xxx.p12" \
   -appCertFile "default_xxx.cer" \
   -profileFile "default_xxx.p7b" \
-  -inFile "blueberry-theater-1.0.1-unsigned.hap" \
-  -outFile "blueberry-theater-1.0.1-signed.hap" \
+  -inFile "blueberry-theater-1.0.2-unsigned.hap" \
+  -outFile "blueberry-theater-1.0.2-signed.hap" \
   -signAlg "SHA256withECDSA"
 ```
 
-成功后会得到 `blueberry-theater-1.0.1-signed.hap`。
+成功后会得到 `blueberry-theater-1.0.2-signed.hap`。
 
 #### 第三步：安装
 
@@ -81,7 +84,7 @@ java -jar hap-sign-tool.jar sign-app \
 # 1. 手机进入「设置 → 关于本机」连点版本号开启开发者模式
 # 2. 打开「开发者选项 → USB 调试」，连接电脑并在手机上允许调试
 hdc list targets
-hdc install -r blueberry-theater-1.0.1-signed.hap
+hdc install -r blueberry-theater-1.0.2-signed.hap
 ```
 
 无线调试：先 `hdc tconn <手机IP>:<端口>`（端口见「无线调试」页面），再执行上面的 install。
@@ -129,6 +132,15 @@ hdc install -r blueberry-theater-1.0.1-signed.hap
 ---
 
 ## 🗒️ 版本记录
+
+### v1.0.2 — 2026-12-08
+
+**鸿果取流恢复（设备风险标记修复）。**
+
+- **取流**：鸿果服务端自 2026-12-02 起校验请求中的「设备风险标记位」，被判定为风险设备时**不报错、返回 HTTP 200 + 空正文**，表现为所有剧集都无法播放（换设备身份 / 换 IP / 换版本号均无效）。本版将该标记位清零，实测单机连续取流 7 次全部成功
+- **取流**：保留 v1.0.1 引入的 `video_tab` 回退通道；主通道返回空正文时自动切换
+- **失败分类**：`0 / 5xx / 404` 判为网络异常，**不切换设备身份**；只有 `200 + 空正文` 才切换，避免网络抖动时把全部身份耗尽
+- 其余功能与 v1.0.1 一致
 
 ### v1.0.1 — 2026-11-23
 
