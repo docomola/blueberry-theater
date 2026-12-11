@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/Platform-HarmonyOS%20NEXT-34D399?style=flat-square" alt="Platform">
   <img src="https://img.shields.io/badge/API-24%20%286.1.1%29-34D399?style=flat-square" alt="API">
   <img src="https://img.shields.io/badge/ABI-arm64--v8a-34D399?style=flat-square" alt="ABI">
-  <img src="https://img.shields.io/badge/Version-1.0.2-34D399?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/Version-1.0.9-34D399?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/Signature-Unsigned-f59e0b?style=flat-square" alt="Signature">
   <img src="https://img.shields.io/badge/Source-Closed-1f2937?style=flat-square" alt="Source">
 </p>
@@ -27,8 +27,9 @@
 
 | 版本 | 安装包 | 大小 | 签名状态 | 下载 |
 | :--- | :--- | :--- | :--- | :--- |
-| **v1.0.2** ⭐ 最新 | `blueberry-theater-1.0.2-unsigned.hap` | 38.1 MB | **未签名** | [前往 Releases 下载](https://github.com/docomola/blueberry-theater/releases/latest) |
-| v1.0.1 | `blueberry-theater-1.0.1-unsigned.hap` | 38.1 MB | 未签名（历史） | [Releases](https://github.com/docomola/blueberry-theater/releases/tag/v1.0.1) |
+| **v1.0.9** ⭐ 最新 | `blueberry-theater-1.0.9-unsigned.hap` | 38.3 MB | **未签名** | [前往 Releases 下载](https://github.com/docomola/blueberry-theater/releases/latest) |
+| v1.0.2 | `blueberry-theater-1.0.9-unsigned.hap` | 38.1 MB | 未签名（历史） | [Releases](https://github.com/docomola/blueberry-theater/releases/tag/v1.0.2) |
+| v1.0.1 | `blueberry-theater-1.0.1-unsigned.hap` | 38.1 MB | 未签名（历史，已失效） | [Releases](https://github.com/docomola/blueberry-theater/releases/tag/v1.0.1) |
 | v1.0.0 | — | — | 已下架 | 见下方说明 |
 
 > ℹ️ **v1.0.0 的签名安装包已下架**：它使用调试证书签署，只对作者本机调试设备有效，其他设备一律报 `9568289` / `9568320`。同时 v1.0.0 的鸿果源在 2026-11-20 后的服务端环境下大概率取不到播放地址，不建议再使用。
@@ -71,12 +72,12 @@ java -jar hap-sign-tool.jar sign-app \
   -keystoreFile "default_xxx.p12" \
   -appCertFile "default_xxx.cer" \
   -profileFile "default_xxx.p7b" \
-  -inFile "blueberry-theater-1.0.2-unsigned.hap" \
-  -outFile "blueberry-theater-1.0.2-signed.hap" \
+  -inFile "blueberry-theater-1.0.9-unsigned.hap" \
+  -outFile "blueberry-theater-1.0.9-signed.hap" \
   -signAlg "SHA256withECDSA"
 ```
 
-成功后会得到 `blueberry-theater-1.0.2-signed.hap`。
+成功后会得到 `blueberry-theater-1.0.9-signed.hap`。
 
 #### 第三步：安装
 
@@ -84,7 +85,7 @@ java -jar hap-sign-tool.jar sign-app \
 # 1. 手机进入「设置 → 关于本机」连点版本号开启开发者模式
 # 2. 打开「开发者选项 → USB 调试」，连接电脑并在手机上允许调试
 hdc list targets
-hdc install -r blueberry-theater-1.0.2-signed.hap
+hdc install -r blueberry-theater-1.0.9-signed.hap
 ```
 
 无线调试：先 `hdc tconn <手机IP>:<端口>`（端口见「无线调试」页面），再执行上面的 install。
@@ -132,6 +133,24 @@ hdc install -r blueberry-theater-1.0.2-signed.hap
 ---
 
 ## 🗒️ 版本记录
+
+### v1.0.9 — 2026-12-11
+
+**刷剧磁盘缓存 · 详情页全新版式 · 观看进度与播放体验升级**（合并 v1.0.3 ~ v1.0.9 全部变更）。
+
+- **刷剧磁盘预缓存**（新）：刷剧滑动时自动把即将播到的剧集下载到本地（串行队列、按剧滚动窗口），命中后首帧只等解码不走网络；上限 100~500 MB 可调（设置 → 下载与缓存），默认 100 MB
+- **缓存满自动让位**：达到上限后新内容照常缓存，最旧条目自动淘汰；正在播放的那一集永不淘汰
+- **首屏起播预热**：进入刷剧页提前解析直链并预热第 0 集，切页黑屏从约 2.5 秒降到首帧级；未出图时显示加载动画（不再显示默认封面）
+- **第一集不足 20 秒不记进度**（新）：在刷剧流里划过看一眼不算"在看"，不产生继续播放记录；已有记录原样保留，第 2 集起照记
+- **详情页全新版式**：海报全屏铺满顶部向下渐隐、信息全部居中、圆形液态玻璃返回 / 书签 / 更多按钮、「继续观看 / 开始观看」大胶囊 + 已看 / 收藏小胶囊；剧集横向卡片流（已看集高亮 + 进度条）可切换 6 列紧凑网格，超长剧按区间分档；点击详情秒开（首帧局部加载，不再整页白等）
+- **长按 2× 倍速**：长按画面临时 2 倍速，松手恢复原档位
+- **智感握姿**（新）：左手持机时刷剧动作栏自动镜像到左侧（需系统手势感知权限，可关）
+- **进度条**：刷剧底部进度条可拖动跳转，拖完自动续播；暂停时标题/简介隐藏、控件完整弹出
+- **系统播控**：锁屏 / 通知栏可暂停续播，退后台继续播放
+- **设置页**：分四组（外观 / 播放选项 / 下载与缓存 / 关于），下拉项全部改官方 Select；「关于」独立成页，内含 Telegram 频道与群链接
+- **沉浸光感**：材质默认精美档，视觉体系全面对齐官方 HDS 材质（顶栏 / 底栏 / 控件玻璃）
+- **追剧页**：收藏 + 观看记录两分段改纯文字大字；海报墙三列
+- 修：快滑后仍在播上一部、播放正常但中心一直转圈、暂停态切集控件消失、横竖屏误入口、首页海报压状态栏、拖进度后先播旧位置等
 
 ### v1.0.2 — 2026-12-08
 
